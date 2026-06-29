@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Daily Ops</title>
+<style>
+  :root{
+    --bg:#11151C; --panel:#1A212B; --panel2:#212B37; --line:#2A333F;
+    --ink:#DCE3EB; --mut:#7C8896; --amber:#E8A33D; --go:#5BBF8A; --hold:#5B8BC4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45; padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px);
+    max-width:560px; margin:0 auto; min-height:100vh;
+  }
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  header{padding:22px 20px 14px}
+  .kick{font:600 11px/1 ui-monospace,monospace; letter-spacing:.28em; color:var(--mut); text-transform:uppercase}
+  h1{font-size:13px; letter-spacing:.22em; margin:8px 0 0; font-weight:700; text-transform:uppercase; color:var(--ink)}
+
+  /* date nav */
+  .nav{display:flex; align-items:stretch; gap:10px; padding:0 16px}
+  .arw{flex:0 0 44px; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    color:var(--mut); font-size:20px; display:flex; align-items:center; justify-content:center; cursor:pointer}
+  .arw:active{background:var(--panel2)}
+  .card{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+  .drow{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .dwk{font:700 12px/1 ui-monospace,monospace; letter-spacing:.18em; color:var(--mut); text-transform:uppercase}
+  .ddt{font-size:22px; font-weight:700; letter-spacing:.01em; margin-top:3px}
+  .stamp{font:700 11px/1 ui-monospace,monospace; letter-spacing:.14em; padding:7px 10px; border-radius:8px; text-transform:uppercase; white-space:nowrap}
+  .s-work{background:rgba(232,163,61,.13); color:var(--amber); border:1px solid rgba(232,163,61,.35)}
+  .s-off{background:rgba(91,191,138,.12); color:var(--go); border:1px solid rgba(91,191,138,.3)}
+  .shift{font:600 12px/1 ui-monospace,monospace; color:var(--mut); margin-top:7px; letter-spacing:.08em}
+  .evt{margin-top:11px; display:flex; flex-wrap:wrap; gap:6px}
+  .chip{font:600 11px/1.3 ui-monospace,monospace; letter-spacing:.04em; padding:5px 9px; border-radius:7px;
+    background:var(--panel2); color:var(--ink); border:1px solid var(--line)}
+  .chip.swim{color:var(--hold); border-color:rgba(91,139,196,.4)}
+
+  /* posture banner */
+  .posture{margin:16px 16px 0; border-radius:12px; padding:13px 15px; font-size:13px; border:1px solid var(--line)}
+  .posture b{display:block; font:700 11px/1 ui-monospace,monospace; letter-spacing:.16em; text-transform:uppercase; margin-bottom:5px}
+  .p-run{background:rgba(232,163,61,.07); border-color:rgba(232,163,61,.3)}
+  .p-run b{color:var(--amber)}
+  .p-hold{background:rgba(91,139,196,.08); border-color:rgba(91,139,196,.32)}
+  .p-hold b{color:var(--hold)}
+
+  /* checklist */
+  .sec{padding:20px 16px 0}
+  .seclbl{font:700 11px/1 ui-monospace,monospace; letter-spacing:.2em; color:var(--mut); text-transform:uppercase; margin:0 4px 10px; display:flex; justify-content:space-between; align-items:baseline}
+  .seclbl .ph{color:var(--amber)}
+  ul.list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+  li.item{display:flex; align-items:center; gap:13px; background:var(--panel); border:1px solid var(--line);
+    border-left:3px solid var(--line); border-radius:11px; padding:14px 15px; cursor:pointer; transition:border-color .15s, background .15s}
+  li.item:active{background:var(--panel2)}
+  li.item.done{border-left-color:var(--go); background:rgba(91,191,138,.06)}
+  .box{flex:0 0 22px; height:22px; border-radius:6px; border:1.5px solid var(--mut); display:flex; align-items:center; justify-content:center; font-size:14px; color:transparent}
+  li.item.done .box{background:var(--go); border-color:var(--go); color:#0E1217}
+  .ilab{font-size:15px}
+  li.item.done .ilab{color:var(--mut)}
+  .hint{font:500 12px/1.5 ui-monospace,monospace; color:var(--mut); margin:12px 6px 0; letter-spacing:.02em}
+
+  /* controls */
+  .ctrls{padding:24px 16px 0; display:flex; gap:10px; flex-wrap:wrap}
+  button.act{flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); color:var(--ink);
+    font:600 12px/1 ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; padding:14px 10px; border-radius:11px; cursor:pointer}
+  button.act:active{background:var(--panel2)}
+  button.adv{border-color:rgba(232,163,61,.4); color:var(--amber)}
+  .phasebar{padding:18px 22px 0; display:flex; gap:7px; align-items:center}
+  .pdot{flex:1; height:4px; border-radius:2px; background:var(--line)}
+  .pdot.on{background:var(--amber)}
+  .pnote{font:600 11px/1 ui-monospace,monospace; color:var(--mut); letter-spacing:.12em; padding:10px 22px 0; text-transform:uppercase}
+  .foot{padding:26px 22px 0; font:500 12px/1.6 ui-monospace,monospace; color:var(--mut); letter-spacing:.02em}
+  .today-btn{display:block; margin:18px auto 0; background:none; border:none; color:var(--mut); font:600 11px/1 ui-monospace,monospace; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; padding:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kick">Pursuit · Daily Ops</div>
+  <h1>Cut Runway Checklist</h1>
+</header>
+
+<div class="nav">
+  <div class="arw" id="prev">‹</div>
+  <div class="card">
+    <div class="drow">
+      <div>
+        <div class="dwk mono" id="dwk">—</div>
+        <div class="ddt" id="ddt">—</div>
+        <div class="shift mono" id="shift"></div>
+      </div>
+      <div class="stamp" id="stamp">—</div>
+    </div>
+    <div class="evt" id="evt"></div>
+  </div>
+  <div class="arw" id="next">›</div>
+</div>
+
+<div class="posture" id="posture"></div>
+
+<div class="sec">
+  <div class="seclbl"><span>Daily Checklist</span><span class="ph mono" id="phlbl"></span></div>
+  <ul class="list" id="list"></ul>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="phasebar">
+  <div class="pdot" data-p="1"></div>
+  <div class="pdot" data-p="2"></div>
+  <div class="pdot" data-p="3"></div>
+</div>
+<div class="pnote" id="pnote"></div>
+
+<div class="ctrls">
+  <button class="act adv" id="adv">Advance Phase →</button>
+  <button class="act" id="back">← Phase Back</button>
+  <button class="act" id="reset">Reset Today</button>
+</div>
+
+<button class="today-btn" id="todayBtn">Jump to today</button>
+
+<div class="foot" id="foot"></div>
+
+<script>
+/* ---------- schedule data (Jun 29 – Aug 31, 2026) ---------- */
+const WORK = new Set([
+  "2026-06-29","2026-06-30",
+  "2026-07-03","2026-07-04","2026-07-05","2026-07-06",
+  "2026-07-13","2026-07-14","2026-07-18","2026-07-19","2026-07-20","2026-07-21",
+  "2026-08-02","2026-08-03","2026-08-04","2026-08-05",
+  "2026-08-10","2026-08-11","2026-08-12","2026-08-13",
+  "2026-08-17","2026-08-18","2026-08-19","2026-08-20",
+  "2026-08-25","2026-08-26","2026-08-27","2026-08-28"
+]);
+const EVENTS = {
+  "2026-07-06":["Therapy 11:00"],
+  "2026-07-07":["Doctor 09:00"],
+  "2026-07-08":["Wife's birthday"],
+  "2026-07-09":["Bachelor party · Tionesta"],
+  "2026-07-10":["Bachelor party · Tionesta"],
+  "2026-07-11":["Bachelor party · Tionesta"],
+  "2026-07-12":["Bachelor party · Tionesta"],
+  "2026-07-22":["Wedding"],"2026-07-23":["Wedding"],
+  "2026-07-24":["Wedding"],"2026-07-25":["Wedding"],
+  "2026-07-26":["New baby window"],"2026-07-27":["New baby window"],
+  "2026-07-28":["New baby window"],"2026-07-29":["New baby window"],
+  "2026-07-30":["New baby window"],"2026-07-31":["New baby window"],
+  "2026-08-01":["New baby window"],
+  "2026-08-10":["Friend visiting"],"2026-08-11":["Friend visiting"],
+  "2026-08-12":["Friend visiting"],"2026-08-13":["Friend visiting"]
+};
+const HOLD_RX = /Bachelor|Wedding|baby|Friend/i;
+const RANGE_START="2026-06-29", RANGE_END="2026-08-31";
+
+/* ---------- phases & items ---------- */
+const ITEMS = [
+  {id:"creatine", p:1, lab:"Creatine"},
+  {id:"water",    p:1, lab:"Water as the default drink"},
+  {id:"protein",  p:1, lab:"Protein-forward — eat it first"},
+  {id:"train",    p:1, lab:"Train — lift or roll"},
+  {id:"sleep",    p:1, lab:"Protect sleep · wind down early"},
+  {id:"whole",    p:2, lab:"Whole-food meals (HEB / family plates)"},
+  {id:"fiber",    p:2, lab:"Fiber with meals"},
+  {id:"walk",     p:2, lab:"Get a walk in"},
+  {id:"zone2",    p:3, lab:"Easy Zone 2 on an off day"}
+];
+const HOLD_ITEMS = new Set(["creatine","water","protein","train"]); // the floor
+const PHASE_NOTE = {
+  1:"Phase 1 · Foundation — the autopilot wins",
+  2:"Phase 2 · Build — stack onto every meal & day",
+  3:"Phase 3 · Run — August is your clean block"
+};
+
+/* ---------- storage (degrades to memory) ---------- */
+const mem = {};
+async function sget(k){ try{ const r=await window.storage.get(k); return r?JSON.parse(r.value):null; }catch(e){ return (k in mem)?mem[k]:null; } }
+async function sset(k,v){ try{ await window.storage.set(k, JSON.stringify(v)); }catch(e){ mem[k]=v; } }
+
+/* ---------- date helpers ---------- */
+const WD=["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function iso(d){ return d.toISOString().slice(0,10); }
+function parse(s){ const [y,m,dd]=s.split("-").map(Number); return new Date(y,m-1,dd); }
+function todayISO(){ const n=new Date(); return iso(new Date(n.getFullYear(),n.getMonth(),n.getDate())); }
+function inRange(s){ return s>=RANGE_START && s<=RANGE_END; }
+
+let cur = (()=>{ const t=todayISO(); return inRange(t)?t:RANGE_START; })();
+let phase = 1;
+
+async function init(){
+  phase = (await sget("phase")) || 1;
+  await render();
+}
+
+async function render(){
+  const d = parse(cur);
+  const dow = d.getDay();
+  const work = WORK.has(cur);
+  const evs = (EVENTS[cur]||[]).slice();
+  const isHold = evs.some(e=>HOLD_RX.test(e));
+
+  document.getElementById("dwk").textContent = WD[dow];
+  document.getElementById("ddt").textContent = MO[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+  const stamp = document.getElementById("stamp");
+  if(work){ stamp.textContent="On Shift"; stamp.className="stamp s-work"; document.getElementById("shift").textContent="1300–2200 · leave ~12:00"; }
+  else{ stamp.textContent="Off"; stamp.className="stamp s-off"; document.getElementById("shift").textContent=""; }
+
+  // events + thursday swim
+  const evWrap=document.getElementById("evt"); evWrap.innerHTML="";
+  evs.forEach(e=>{ const c=document.createElement("span"); c.className="chip"; c.textContent=e; evWrap.appendChild(c); });
+  if(dow===4){ const c=document.createElement("span"); c.className="chip swim"; c.textContent="Son's swim 10:30 · ~25 min each way"; evWrap.appendChild(c); }
+
+  // posture banner
+  const post=document.getElementById("posture");
+  if(isHold){
+    post.className="posture p-hold";
+    post.innerHTML="<b>Hold the floor</b>It's an event. Run the four non-negotiables, then be present. A planned exception isn't a failure — the win is getting back to it the next clear day.";
+  } else if(work){
+    post.className="posture p-run";
+    post.innerHTML="<b>Runway · work day</b>Mornings are your controlled block — train and eat before 11:30. Pack the shift food; the console day takes care of itself once it's in the bag.";
+  } else {
+    post.className="posture p-run";
+    post.innerHTML="<b>Runway · off day</b>Best training day. Kid activities count as movement. Watch the open kitchen — protein-forward keeps the grazing in check.";
+  }
+
+  // checklist (phase-gated; hold-days show only the floor)
+  document.getElementById("phlbl").textContent = isHold ? "Hold mode" : ("Phase "+phase);
+  const visible = ITEMS.filter(it=> it.p<=phase && (!isHold || HOLD_ITEMS.has(it.id)));
+  const done = (await sget("chk:"+cur)) || [];
+  const ul=document.getElementById("list"); ul.innerHTML="";
+  visible.forEach(it=>{
+    const li=document.createElement("li");
+    li.className="item"+(done.includes(it.id)?" done":"");
+    li.innerHTML='<span class="box">✓</span><span class="ilab">'+it.lab+'</span>';
+    li.onclick=async ()=>{
+      const arr=(await sget("chk:"+cur))||[];
+      const i=arr.indexOf(it.id);
+      if(i>=0) arr.splice(i,1); else arr.push(it.id);
+      await sset("chk:"+cur, arr);
+      render();
+    };
+    ul.appendChild(li);
+  });
+
+  const hint=document.getElementById("hint");
+  if(isHold){ hint.textContent="Everything else is paused. Travel kit: creatine packed, protein at every meal, water between drinks, walk when you can."; }
+  else if(dow===4){ hint.textContent="Swim commute is a built-in walk — park far, get the steps."; }
+  else{ hint.textContent=""; }
+
+  // phase UI
+  document.querySelectorAll(".pdot").forEach(el=> el.classList.toggle("on", Number(el.dataset.p)<=phase));
+  document.getElementById("pnote").textContent = PHASE_NOTE[phase];
+
+  document.getElementById("foot").textContent =
+    "July is the minefield — bachelor party, wedding, the baby. Build the habits now, hold them loose through July, then run it hard in August's clean blocks.";
+}
+
+document.getElementById("prev").onclick=()=>{ const d=parse(cur); d.setDate(d.getDate()-1); const s=iso(d); if(s>="2026-06-01"){cur=s; render();} };
+document.getElementById("next").onclick=()=>{ const d=parse(cur); d.setDate(d.getDate()+1); const s=iso(d); if(s<="2026-09-30"){cur=s; render();} };
+document.getElementById("todayBtn").onclick=()=>{ const t=todayISO(); cur=inRange(t)?t:RANGE_START; render(); };
+document.getElementById("adv").onclick=async ()=>{ if(phase<3){phase++; await sset("phase",phase); render();} };
+document.getElementById("back").onclick=async ()=>{ if(phase>1){phase--; await sset("phase",phase); render();} };
+document.getElementById("reset").onclick=async ()=>{ await sset("chk:"+cur, []); render(); };
+
+init();
+</script>
+</body>
+</html>
